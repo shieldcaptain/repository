@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificate Verification</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #ffffff;
+      color: #1f2937;
+      line-height: 1.5;
+      padding: 28px 20px 60px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 24px;
+    }
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1f2937;
+      letter-spacing: -0.01em;
+    }
+    .valid-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: #ecfdf5;
+      border-left: 4px solid #059669;
+      border-radius: 6px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+    .valid-banner span {
+      color: #059669;
+      font-size: 16.5px;
+      font-weight: 500;
+    }
+    .details-card {
+      background-color: #f9fafb;
+      border-radius: 8px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .detail-row {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      align-items: center;
+      padding: 10px 0;
+      font-size: 15px;
+    }
+    .detail-label {
+      font-weight: 600;
+      color: #374151;
+    }
+    .detail-value {
+      color: #1f2937;
+      font-weight: 400;
+    }
+    .cert-id-pill {
+      display: inline-block;
+      background-color: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 14.5px;
+      letter-spacing: 0.04em;
+      color: #111827;
+    }
+    .work-progress {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: center;
+      font-size: 15px;
+      margin-bottom: 22px;
+      padding: 0 2px;
+    }
+    .work-progress strong {
+      font-weight: 600;
+      color: #1f2937;
+    }
+    .work-progress span {
+      color: #374151;
+    }
+    .module-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 24px;
+      background-color: #ffffff;
+    }
+    .module-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #1f2937;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 20px;
+    }
+    .stats-box {
+      background-color: #f9fafb;
+      border-radius: 8px;
+      padding: 22px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 13.5px;
+      color: #6b7280;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      text-align: left;
+    }
+    thead tr {
+      background-color: #f9fafb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    th {
+      padding: 14px 14px;
+      font-weight: 600;
+      color: #374151;
+      white-space: nowrap;
+    }
+    td {
+      padding: 15px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #374151;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .col-sno { width: 64px; }
+    .col-exp { min-width: 260px; }
+    .col-status { width: 120px; }
+    .col-date { width: 130px; }
+    .col-time { width: 105px; }
+    .status-completed {
+      color: #059669;
+      font-weight: 600;
+    }
+    @media (max-width: 640px) {
+      .detail-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .stats-box {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M20 2L23.5 5.2L28.2 4.3L29.9 8.8L34.5 10.1L34.1 14.9L37.5 18.2L35.1 22.4L36.7 26.9L32.7 29.5L32.3 34.3L27.6 34.8L25.1 38.9L20.7 37.2L16.7 39.8L13.5 36.2L8.8 36.7L7.5 32.1L3.1 30.3L4.1 25.6L1.1 21.9L3.9 18L2.7 13.4L6.9 11.2L7.8 6.5L12.5 6.4L15.4 2.6L19.6 4.7L20 2Z" fill="#1e7e6c"/>
+      </svg>
+      <h1>Certificate Verification</h1>
+    </header>
+
+    <div class="valid-banner">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="#059669"/>
+        <path d="M7.5 12.3L10.4 15.2L16.6 9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>This certificate is valid and authentic.</span>
+    </div>
+
+    <section class="details-card">
+      <div class="detail-row">
+        <div class="detail-label">Student Name:</div>
+        <div class="detail-value" id="student-name">CHEGONDI JAGADISH PAVAN</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Module:</div>
+        <div class="detail-value">Quantum Computing Lab: OMACS-SB-QC</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Duration:</div>
+        <div class="detail-value">Aug 13, 2026 to Jan 15, 2027</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Issued On:</div>
+        <div class="detail-value">Jan 14, 2027</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Certificate ID:</div>
+        <div class="detail-value"><span class="cert-id-pill" id="cert-id">X2QTHSOAHY7A</span></div>
+      </div>
+    </section>
+
+    <div class="work-progress">
+      <strong>Work Progress:</strong>
+      <span>Minimum time required to complete each experiment is: 45 Min (N/A: less then 1 min)</span>
+    </div>
+
+    <section class="module-card">
+      <h2 class="module-title">Module Completion Details</h2>
+      <div class="stats-box">
+        <div>
+          <div class="stat-num">72</div>
+          <div class="stat-label">Total Experiments</div>
+        </div>
+        <div>
+          <div class="stat-num">72</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-sno">S.No</th>
+              <th class="col-exp">Experiment</th>
+              <th class="col-status">Status</th>
+              <th class="col-date">Started<br>(IST)</th>
+              <th class="col-date">Completed<br>(IST)</th>
+              <th class="col-time">Time<br>Spent</th>
+            </tr>
+          </thead>
+          <tbody id="experiments-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const rows = [
+      [1, "State", "24-11-2026 11:53", "24-11-2026 11:53", "N/A"],
+      [2, "1-Qubit State Part 1", "24-11-2026 11:53", "24-11-2026 11:53", "N/A"],
+      [3, "1-Qubit States Part 2", "24-11-2026 12:00", "24-11-2026 12:00", "N/A"],
+      [4, "1-Qubit States Part 2 (Super position States)", "24-11-2026 12:01", "24-11-2026 06:31", "-329m"],
+      [5, "1-Qubit States Part 3", "24-11-2026 12:01", "24-11-2026 06:31", "-329m"],
+      [6, "1-Qubit States Part 4 (Bloch sphere representation)", "24-11-2026 12:02", "24-11-2026 12:02", "N/A"],
+      [7, "2-Qubit States Part 1", "24-11-2026 12:04", "24-11-2026 06:34", "-329m"],
+      [8, "2-Qubit States Part 2", "24-11-2026 12:05", "24-11-2026 12:05", "N/A"],
+      [9, "2-Qubit States Part 3", "24-11-2026 12:06", "24-11-2026 12:06", "N/A"],
+      [10, "Multiqubit states", "24-11-2026 12:06", "24-11-2026 12:06", "N/A"],
+      [11, "Operator", "24-11-2026 06:45", "24-11-2026 06:45", "N/A"],
+      [12, "1 Qubit Operator", "24-11-2026 12:15", "24-11-2026 12:15", "N/A"],
+      [13, "2 Qubit Operator", "24-11-2026 12:15", "24-11-2026 06:45", "-329m"],
+      [14, "Evalution", "24-11-2026 06:49", "24-11-2026 06:49", "N/A"],
+      [15, "1 Qubit evolution", "24-11-2026 12:20", "24-11-2026 06:50", "-329m"],
+      [16, "2 Qubit evolution", "24-11-2026 12:20", "24-11-2026 06:50", "-329m"],
+      [17, "Measurement", "24-11-2026 06:53", "24-11-2026 06:53", "N/A"],
+      [18, "1 Qubit Measurement", "24-11-2026 12:24", "24-11-2026 06:54", "-329m"],
+      [19, "2 Qubit Measurement", "24-11-2026 12:24", "24-11-2026 06:54", "-329m"],
+      [20, "Mixed States and Density Matrices for Composite Systems", "24-11-2026 06:58", "24-11-2026 06:58", "N/A"],
+      [21, "1 Qubit Density matrix", "24-11-2026 12:28", "24-11-2026 06:58", "-329m"],
+      [22, "2 Qubit Density matrix", "24-11-2026 12:28", "24-11-2026 06:58", "-329m"],
+      [23, "1 Qubit mixed states", "24-11-2026 12:29", "24-11-2026 06:59", "-329m"],
+      [24, "2 Qubit mixed states", "24-11-2026 12:29", "24-11-2026 06:59", "-329m"],
+      [25, "Density Matrix for Entangled State", "24-11-2026 12:29", "24-11-2026 06:59", "-329m"],
+      [26, "Reduced Density Matrices", "24-11-2026 07:04", "24-11-2026 07:04", "N/A"],
+      [27, "Density matrices for indipendent systems/states", "24-11-2026 12:42", "24-11-2026 12:42", "N/A"],
+      [28, "Density Matrices for entangled systems/states", "24-11-2026 12:42", "24-11-2026 12:43", "N/A"],
+      [29, "Quantum Gates", "24-11-2026 12:46", "24-11-2026 12:46", "N/A"],
+      [30, "Pauli Gates (X,Y,Z gates)", "24-11-2026 12:51", "24-11-2026 12:52", "N/A"],
+      [31, "Hadamard Gate", "24-11-2026 12:52", "24-11-2026 12:52", "N/A"],
+      [32, "I,S,T Gates", "24-11-2026 12:53", "24-11-2026 12:53", "N/A"],
+      [33, "Rotational Gate Rx", "24-11-2026 12:53", "24-11-2026 12:53", "N/A"],
+      [34, "Rotational Gate Ry", "24-11-2026 12:53", "24-11-2026 12:53", "N/A"],
+      [35, "Rotational Gate Rz", "24-11-2026 12:54", "24-11-2026 12:54", "N/A"],
+      [36, "2-Qubit controlled gates (CX,CY,CZ gates)", "24-11-2026 12:54", "24-11-2026 07:24", "-329m"],
+      [37, "2-Qubit controlled phase gate (cp gate)", "24-11-2026 12:54", "24-11-2026 12:54", "N/A"],
+      [38, "2-Qubit controlled S and T gates", "24-11-2026 12:55", "24-11-2026 12:55", "N/A"],
+      [39, "2-Qubit controlled Rotational Gates (CRX,CRY,CRZ gates)", "24-11-2026 12:55", "24-11-2026 07:25", "-329m"],
+      [40, "2-qubit swap gate", "24-11-2026 12:55", "24-11-2026 07:25", "-329m"],
+      [41, "3 qubit controlled gates (Toffoli and Fredkin gates)", "24-11-2026 12:56", "24-11-2026 07:26", "-329m"],
+      [42, "Quantum Circuits", "24-11-2026 18:51", "24-11-2026 18:51", "N/A"],
+      [43, "Series connection of Gates (X and Z) (part 1)", "24-11-2026 18:52", "24-11-2026 18:52", "N/A"],
+      [44, "Series connection of Gates (X and Z) (part 2)", "24-11-2026 18:52", "24-11-2026 13:22", "-329m"],
+      [45, "Parallel connection of Gates (X and Z)", "24-11-2026 18:52", "24-11-2026 18:52", "N/A"],
+      [46, "Parallel connection of two H Gates", "24-11-2026 18:53", "24-11-2026 13:23", "-329m"],
+      [47, "Parallel connection of Three H Gates", "24-11-2026 18:53", "24-11-2026 13:23", "-329m"],
+      [48, "Parallel-series connection of H and Z gates (part 1)", "24-11-2026 18:54", "24-11-2026 13:24", "-329m"],
+      [49, "Parallel-series connection of H and Z gates (part 2)", "24-11-2026 18:54", "24-11-2026 13:24", "-329m"],
+      [50, "Bell Circuit (BC) and Inverse Bell Circuit (IBC)", "24-11-2026 18:54", "24-11-2026 13:24", "-329m"],
+      [51, "No Cloning Theorem", "24-11-2026 18:55", "24-11-2026 18:55", "N/A"],
+      [52, "2 qubit swap gate equalant gates", "24-11-2026 18:55", "24-11-2026 13:25", "-329m"],
+      [53, "Simulators: Basic Simulator and AER simulator", "24-11-2026 19:00", "24-11-2026 13:30", "-329m"],
+      [54, "Quantum Algorithms", "24-11-2026 13:33", "24-11-2026 13:33", "N/A"],
+      [55, "Phase Kickback circuit", "24-11-2026 19:03", "24-11-2026 13:33", "-329m"],
+      [56, "Deutsch Algorithm", "24-11-2026 19:04", "24-11-2026 13:34", "-329m"],
+      [57, "Phase Oracle", "24-11-2026 19:07", "24-11-2026 13:37", "-329m"],
+      [58, "1 Qubit Phase Oracle", "24-11-2026 19:07", "24-11-2026 19:07", "N/A"],
+      [59, "2 Qubit Phase Oracle", "24-11-2026 19:08", "24-11-2026 13:38", "-329m"],
+      [60, "3 Qubit Phase Oracle", "24-11-2026 19:08", "24-11-2026 13:38", "-329m"],
+      [61, "4 Qubit Phase Oracle (from Library)", "24-11-2026 19:08", "24-11-2026 13:38", "-329m"],
+      [62, "Grovers search algorithm", "24-11-2026 19:11", "24-11-2026 13:41", "-329m"],
+      [63, "1 Qubit Grovers search algorithm", "24-11-2026 19:12", "24-11-2026 13:42", "-329m"],
+      [64, "2 Qubit Grovers search algorithm", "24-11-2026 19:12", "24-11-2026 13:42", "-329m"],
+      [65, "3 Qubit Grovers search algorithm", "24-11-2026 19:12", "24-11-2026 13:42", "-329m"],
+      [66, "4 Qubit Grovers search algorithm", "24-11-2026 19:12", "24-11-2026 19:12", "N/A"],
+      [67, "Small Projects", "24-11-2026 19:15", "24-11-2026 13:45", "-329m"],
+      [68, "Encoding Bernoulli distribution with probability of success p (part 1)", "24-11-2026 19:16", "24-11-2026 13:46", "-329m"],
+      [69, "Encoding Bernoulli distribution with probability of success p (Part 2)", "24-11-2026 19:16", "24-11-2026 13:46", "-329m"],
+      [70, "Encoding Binomial distribution with probability of success p and n number of trails", "24-11-2026 19:16", "24-11-2026 13:46", "-329m"],
+      [71, "Superdense coding", "24-11-2026 19:17", "24-11-2026 13:47", "-329m"],
+      [72, "Quantum Teleportation", "24-11-2026 19:17", "24-11-2026 13:47", "-329m"]
+    ];
+
+    const tbody = document.getElementById("experiments-body");
+    tbody.innerHTML = rows.map(([sno, name, start, end, spent]) => {
+      const [sDate, sTime] = start.split(" ");
+      const [eDate, eTime] = end.split(" ");
+      return `
+        <tr>
+          <td>${sno}</td>
+          <td>${name}</td>
+          <td class="status-completed">Completed</td>
+          <td>${sDate}<br>${sTime}</td>
+          <td>${eDate}<br>${eTime}</td>
+          <td>${spent}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("cert_id")) {
+      document.getElementById("cert-id").textContent = params.get("cert_id");
+    }
+    if (params.get("name")) {
+      document.getElementById("student-name").textContent = params.get("name");
+    }
+  </script>
+</body>
+</html>
